@@ -9,8 +9,8 @@
  * supplied by the caller, so each view keeps its own stable attribute.
  */
 import type { ReactNode } from 'react'
-import { IconDiffHunksOutlineRegular, IconFullFileOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
+import { IconDiffHunksOutlineRegular, IconFullFileOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from './locales.ts'
 import css from './DiffToggle.module.css'
 

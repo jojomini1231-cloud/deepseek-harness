@@ -1,6 +1,7 @@
 /** Launch the Desktop profile through the Web application and report its URL to Electron. */
 
-import { join } from 'node:path'
+import { isAbsolute, join } from 'node:path'
+import { parseArgs } from 'node:util'
 import { randomUUID } from 'node:crypto'
 import type { PluginOperationRunId } from '@deepseek-ai/dsh-plugin-manager/diagnostic'
 import { formatFatalDiagnostic } from './fatal-diagnostic.ts'
@@ -10,6 +11,7 @@ import type {} from '@deepseek-ai/dsh-client-connection'
 import type { WebEntryUrl } from '@deepseek-ai/dsh-host-webserver'
 import type {} from '@deepseek-ai/dsh-deepseek-account'
 import { localDragResource } from './file-drag.ts'
+import * as sharedTexture from './shared-texture.ts'
 
 import { installDesktopUpdateTaskControl } from './update-tasks.ts'
 import { installDesktopQuitInspection } from './quit-inspection.ts'
@@ -22,13 +24,17 @@ import * as DesktopAuthentication from '@deepseek-ai/dsh-host-authentication-des
 /**
  * The Web profile bind arguments Electron appended after the launcher-owned arguments.
  * Positions 2..4 are the runtime directory, the project directory, and the primary-runtime
- * path; the package-manager pair occupies 5 and 6 when present; anything after that is the
+ * path; the package-manager pair occupies 5 and 6 when present, `--frame-receiver-path` and
+ * its value follow when Main preinstalled a receiver, and anything after that is the
  * `--host`/`--port` pair, which is absent on a launch that did not supply one.
  * @param argv - this process's `process.argv`.
  * @returns the trailing bind arguments, empty when Electron supplied none.
  */
 export function hostBindArgs(argv: readonly string[]): string[] {
-  return argv.slice(argv[5] === undefined ? 5 : 7)
+  const launchArgs = argv.slice(5)
+  const managerCount = launchArgs[0] === undefined || launchArgs[0].startsWith('-') ? 0 : 2
+  const receiverCount = launchArgs[managerCount] === '--frame-receiver-path' ? 2 : 0
+  return launchArgs.slice(managerCount + receiverCount)
 }
 
 async function main(): Promise<void> {
@@ -54,6 +60,13 @@ async function main(): Promise<void> {
   const runtimeDir = process.argv[2] as string
   const projectDir = process.argv[3] as string
   const bindArgs = hostBindArgs(process.argv)
+  const { values, positionals: [pnpm, nodeBin] } = parseArgs({
+    args: process.argv.slice(5, process.argv.length - bindArgs.length),
+    allowPositionals: true,
+    options: { 'frame-receiver-path': { type: 'string' } },
+  })
+  const receiverPath = values['frame-receiver-path']
+  if (receiverPath !== undefined && !isAbsolute(receiverPath)) throw new Error('--frame-receiver-path must be absolute')
   // Set before the launch-environment snapshot and profile evaluation; empty means the payload sits beside the runtime directory.
   process.env.DSH_PRIMARY_RUNTIME = process.argv[4] || join(runtimeDir, '..', 'runtime', 'primary-runtime')
   const installAnchor = join(runtimeDir, 'node_modules', '@deepseek-ai', 'dsh', 'package.json')
@@ -65,11 +78,11 @@ async function main(): Promise<void> {
     resolvedProfile: { profile, installAnchor },
     patchFiles: [],
     args: ['--no-open', '--host', '127.0.0.1', '--port', '0', ...bindArgs],
-    ...(process.argv[5] === undefined ? {} : {
+    ...(pnpm === undefined ? {} : {
       packageManager: {
         command: process.execPath,
-        args: ['--expose-internals', process.argv[5]],
-        env: packageManagerEnvironment(process.argv[6]),
+        args: ['--expose-internals', pnpm],
+        env: packageManagerEnvironment(nodeBin),
       },
     }),
   })
@@ -163,6 +176,8 @@ async function main(): Promise<void> {
   installOperationDiagnostics(ctx, record => send({ type: 'plugin-operation', record }), 32, runId)
   control.updateTasks = installDesktopUpdateTaskControl(ctx)
   control.quitInspection = installDesktopQuitInspection(ctx)
+  if (receiverPath !== undefined) ctx.provide('desktopFrameReceiver', { path: receiverPath })
+  await ctx.plugin(sharedTexture)
   installPlatformSessionPublisher(ctx, (session) => {
     if (process.connected) process.send?.({ type: 'platform-session', session })
   })

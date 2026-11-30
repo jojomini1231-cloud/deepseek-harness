@@ -12,8 +12,8 @@
  */
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { IconFolderOpenRegular, MenuItemButton } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import { IconFolderOpenRegular, MenuItemButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-files/client'
 import type { OpenPathInjected } from './OpenPathAction.tsx'
 import { useOpenTargetGesture } from './OpenTargetButton.tsx'

@@ -4,7 +4,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import {
   FileTypeIcon, IconCheckOutlineRegular, IconCloseOutlineRegular, ReferenceChip, Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ChatViewSlotProps, UserContentAttachment } from '../contract/slots.ts'
 import css from './MessageEditor.module.css'
 

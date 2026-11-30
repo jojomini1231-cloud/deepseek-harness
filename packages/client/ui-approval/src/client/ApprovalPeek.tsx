@@ -1,9 +1,9 @@
 /** Sidebar hover-card approval body: tier, action, permission, and the decision. */
 import { useMemo, useState } from 'react'
-import { Tag } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   HostObservable, InjectFace, PropsLocale, PropsRuntime,
-} from '@deepseek-ai/dsh-client-ui-slots'
+} from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ToolCallId } from '@deepseek-ai/dsh-llm'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SessionPendingInteraction } from '@deepseek-ai/dsh-client-ui-session/client'

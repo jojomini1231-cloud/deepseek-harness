@@ -35,7 +35,7 @@ The shipped Web bundle mounts this plugin. Mount it in any composition with the 
 
 | Field | Default | Meaning |
 |---|---|---|
-| `timeoutMs` | `30000` | Milliseconds one git command may run before the turn's record or the history read is abandoned |
+| `timeoutMs` | `3000` | Milliseconds one git command may run before the turn's record or the history read is abandoned |
 | `outputMaxBytes` | `8388608` | Bytes of git output retained per command; a larger diff listing abandons the record and a larger history output fails the read |
 | `maxFiles` | `500` | Maximum files carried by one summary or one commit detail, and by each of the working-tree status's two groups; `total` still reports the complete count |
 | `maxCommits` | `100` | Maximum commits carried by one history page; a larger page request is clamped to it |

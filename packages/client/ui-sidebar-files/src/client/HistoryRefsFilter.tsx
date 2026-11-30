@@ -15,8 +15,8 @@ import clsx from 'clsx'
 import {
   Button, focusWithoutRing, IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconSearchOutlineRegular,
   Input, MenuGroup, MenuSurface, observeStickyMenuGroups, useDismissOnOutsidePointer,
-} from '@deepseek-ai/dsh-client-ui-primitives'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { WorkspaceGitRef } from '@deepseek-ai/dsh-workspace-changes/types'
 import { refDisplayName } from './history.ts'
 import type {} from './locales.ts'

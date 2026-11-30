@@ -7,7 +7,7 @@
  * stays here so the row and the page cannot disagree about it.
  */
 import type { ReactNode } from 'react'
-import { Tag } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { refDisplayName } from './history.ts'
 import type { CommitRefPills } from './history.ts'
 

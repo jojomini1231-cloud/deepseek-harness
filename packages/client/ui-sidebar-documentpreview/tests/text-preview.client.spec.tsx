@@ -14,12 +14,13 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
 import type { FileNavigatorInput } from '@deepseek-ai/dsh-client-ui-sidebar-files/client'
-import type { OwnerOf } from '@deepseek-ai/dsh-client-ui-slots'
+import type { OwnerOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { DocumentPreview } from '../src/client/DocumentPreview.tsx'
 import type { DocumentPreviewFactoryProps } from '../src/client/DocumentPreview.tsx'
 import { CodeBody } from '../src/client/code/CodeBody.tsx'
 import type { DocumentPreviewDefinition } from '../src/client/document/registry.ts'
 import { TextBody } from '../src/client/text/TextBody.tsx'
+import { scrollToLine } from '../src/client/text/lines.ts'
 import { PLAIN_BODY_ID } from '../src/client/text/index.ts'
 import { documentSlots, ABSOLUTE_PATH, ADDRESS, PATH, SESSION, TAB_ID, failure, harness, page, settle } from './fixtures.client.ts'
 import type { HostedPreviewProps } from './fixtures.client.ts'
@@ -105,7 +106,7 @@ function codeProps(h: ReturnType<typeof harness>, navigation: { params?: unknown
   return {
     ...props,
     useDocumentPreviews: selector => selector([definition]),
-    renderSlot: documentSlots((_key, owner) => <CodeBody {...props} {...owner as unknown as OwnerOf<'sidebar.right.tab.document'>} useDocumentView={() => ({ viewKey: props.viewKey, navigation: props.navigation, signal: props.signal })} t={key => key} />),
+    renderSlot: documentSlots((_key, owner) => <CodeBody {...props} {...owner as unknown as OwnerOf<'sidebar.right.tab.document'>} useDocumentView={() => ({ viewKey: props.viewKey, navigation: props.navigation, signal: props.signal, visible: true })} t={key => key} />),
   }
 }
 
@@ -516,7 +517,7 @@ describe('TextPreview — navigation and view', () => {
       useDocumentPreviews: selector => selector(definitions),
       renderSlot: documentSlots((_key, owner, opts) => {
         const documentOwner = owner as unknown as OwnerOf<'sidebar.right.tab.document'>
-        const view = () => ({ viewKey: base.viewKey, navigation: base.navigation, signal: base.signal })
+        const view = () => ({ viewKey: base.viewKey, navigation: base.navigation, signal: base.signal, visible: true })
         if (opts.entryKey === 'code' && codeDrawsLines) return <CodeBody {...base} {...documentOwner} useDocumentView={view} t={key => key} />
         if (opts.entryKey === PLAIN_BODY_ID) return <TextBody {...base} {...documentOwner} useDocumentView={view} />
         return <div data-test-no-lines />
@@ -678,6 +679,21 @@ describe('TextPreview — navigation and view', () => {
     view.rerender(<DocumentPreview {...h.props({ params: {}, revision: 2 })} />)
     expect(target(view.container)).toBeNull()
     expect(h.instance.getSnapshot().byView[TAB_ID]?.revision).toBe(2)
+  })
+
+  it('reveals a line of a page in another window, as a script-isolated plugin sees the page', () => {
+    const frame = document.body.appendChild(document.createElement('iframe'))
+    try {
+      const other = frame.contentDocument!
+      const scrollport = other.body.appendChild(other.createElement('div'))
+      const line = scrollport.appendChild(other.createElement('div'))
+      line.setAttribute('data-textpreview-line', '1')
+      expect(line instanceof HTMLElement).toBe(false)
+      expect(scrollToLine(scrollport, 1)).toBe(line)
+      expect(scrollToLine(scrollport, 2)).toBeUndefined()
+    } finally {
+      frame.remove()
+    }
   })
 
   it('wraps by default and stops when the shared store says so', async () => {

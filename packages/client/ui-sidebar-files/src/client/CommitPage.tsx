@@ -14,8 +14,8 @@ import clsx from 'clsx'
 import {
   Button, DiffHunks, IconChevronDownOutlineRegular, IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular,
   PathLabel,
-} from '@deepseek-ai/dsh-client-ui-primitives'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { WorkspaceGitCommit, WorkspaceGitCommitFile, WorkspaceGitRef } from '@deepseek-ai/dsh-workspace-changes/types'
 import type {} from './locales.ts'
 import type { HistoryTabState } from './store.ts'

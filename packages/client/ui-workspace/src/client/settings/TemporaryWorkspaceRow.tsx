@@ -4,8 +4,8 @@
  * the value is written by the row's own Save, so a half-typed path never
  * reaches the Host, and the field's reset restores the derived default.
  */
-import { SettingsForm, SettingsValueField } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import { SettingsForm, SettingsValueField } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { formLabels } from '../locales.ts'
 import type { TemporaryWorkspaceRowInjected } from './temporary-workspace-controller.ts'
 import { TEMPORARY_DIRECTORY_FIELD } from './temporary-workspace-controller.ts'

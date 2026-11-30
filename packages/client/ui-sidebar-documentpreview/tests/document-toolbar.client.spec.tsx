@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
-import type { OwnerOf } from '@deepseek-ai/dsh-client-ui-slots'
+import type { OwnerOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { DocumentPreview } from '../src/client/DocumentPreview.tsx'
 import type { DocumentPreviewFactoryProps } from '../src/client/DocumentPreview.tsx'
 import type { DocumentPreviewDefinition } from '../src/client/document/registry.ts'
@@ -27,7 +27,7 @@ function codeProps(h: ReturnType<typeof harness>): DocumentPreviewFactoryProps {
   return {
     ...props,
     useDocumentPreviews: selector => selector([definition]),
-    renderSlot: documentSlots((_key, owner) => <CodeBody {...props} {...owner as unknown as OwnerOf<'sidebar.right.tab.document'>} useDocumentView={() => ({ viewKey: props.viewKey, navigation: props.navigation, signal: props.signal })} t={key => key} />),
+    renderSlot: documentSlots((_key, owner) => <CodeBody {...props} {...owner as unknown as OwnerOf<'sidebar.right.tab.document'>} useDocumentView={() => ({ viewKey: props.viewKey, navigation: props.navigation, signal: props.signal, visible: true })} t={key => key} />),
   }
 }
 

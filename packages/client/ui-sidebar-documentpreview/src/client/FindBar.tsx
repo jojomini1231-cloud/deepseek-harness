@@ -9,7 +9,7 @@
 import type { KeyboardEvent, ReactNode, RefObject } from 'react'
 import {
   IconChevronDownOutlineRegular, IconChevronUpOutlineRegular, IconCloseOutlineRegular, IconSearchOutlineRegular, Input,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import clsx from 'clsx'
 import css from './FindBar.module.css'
 
@@ -34,7 +34,7 @@ export interface FindBarProps {
   /** The bar's localized copy. */
   readonly labels: FindBarLabels
   /** The field itself, so the owner can focus it when the bar opens. */
-  readonly inputRef: RefObject<HTMLInputElement>
+  readonly inputRef: RefObject<HTMLInputElement | null>
   /** Whether a non-empty query matched nothing. */
   readonly noResults: boolean
   /** Whether stepping is possible; false until two matches exist. */

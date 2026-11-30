@@ -57,6 +57,7 @@ it.each(['win32', 'darwin'] as const)('records and prints redacted parent failur
     expect(JSON.parse(await readFile(join(state.directory, 'result.json'), 'utf8'))).toMatchObject({
       success: false, stages: [
         { stage: 'configuration', success: true },
+        { stage: 'versions', success: true },
         { stage: 'toolchain', success: true },
         { stage: platform === 'win32' ? 'windows-package' : 'macos-package', success: false },
       ],

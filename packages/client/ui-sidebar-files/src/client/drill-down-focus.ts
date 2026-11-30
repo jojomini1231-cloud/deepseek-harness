@@ -13,7 +13,7 @@
  */
 import { useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
-import { focusWithoutRing } from '@deepseek-ai/dsh-client-ui-primitives'
+import { focusWithoutRing } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 /**
  * Hand keyboard focus over when a narrow layout's drill-down opens or closes.

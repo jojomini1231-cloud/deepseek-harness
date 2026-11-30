@@ -10,7 +10,7 @@
  * beside the document and a file chosen there replaces this tab.
  */
 import type { ReactNode } from 'react'
-import type { PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type { PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from './document/contract.ts'
 
 /** The body's composed props: the tab and the reusable preview Factory. */
@@ -30,6 +30,7 @@ export function TextPreview({ useTabInfo, renderFactorySlot }: TextPreviewProps)
     viewKey: tab.id,
     navigation: tab.navigation,
     signal: tab.signal,
+    visible: tab.visible,
     bindRefresh: commands => tab.actions.bindCommands(commands),
     refreshShortcut: tab.refreshShortcut,
     paneId: panel.id,

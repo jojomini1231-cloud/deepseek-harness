@@ -1,4 +1,4 @@
-import type { SettingsFormLabels } from '@deepseek-ai/dsh-client-ui-primitives'
+import type { SettingsFormLabels } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 /**
  * `workspace` namespace dictionaries: the browsing region (section header,

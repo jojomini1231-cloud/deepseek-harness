@@ -58,7 +58,7 @@ describe('Markdown implementation registration', () => {
     }))
     const feature = await runtime.mount({ inject: ['slots', 'locale', 'documentPreviews'], apply })
     expect(previews.getSnapshot().map(definition => definition.id)).toEqual([MARKDOWN_BODY_ID])
-    const useDocumentView = vi.fn<UseDocumentView>(() => ({ viewKey: 'markdown-view', navigation: { address: 'dsh-resource://file/session/markdown-registration/notes.md', params: undefined, revision: 1 }, signal: new AbortController().signal }))
+    const useDocumentView = vi.fn<UseDocumentView>(() => ({ viewKey: 'markdown-view', navigation: { address: 'dsh-resource://file/session/markdown-registration/notes.md', params: undefined, revision: 1 }, signal: new AbortController().signal, visible: true }))
     await runtime.root.declare({
       'sidebar.right.tab.document': {
         kind: 'keyed', scope: 'session', inject: { hooks: { documentView: documentViewFactory } },

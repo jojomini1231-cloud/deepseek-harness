@@ -7,8 +7,8 @@
  * module only maps a bucket through this package's dictionary, so the view
  * states "3 hours ago" exactly as the rest of the client does.
  */
-import { relativeTime } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
+import { relativeTime } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {
   WorkspaceGitCommit, WorkspaceGitCommitDetail, WorkspaceGitCommitFile, WorkspaceGitRef,
 } from '@deepseek-ai/dsh-workspace-changes/types'

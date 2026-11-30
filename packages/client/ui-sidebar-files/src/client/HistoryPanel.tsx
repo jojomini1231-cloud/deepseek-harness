@@ -16,8 +16,8 @@ import type { CSSProperties, ReactNode } from 'react'
 import clsx from 'clsx'
 import {
   Button, IconRefreshOutlineRegular, Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { WorkspaceGitCommit, WorkspaceGitRef } from '@deepseek-ai/dsh-workspace-changes/types'
 import type {} from './locales.ts'
 import type { HistoryTabState } from './store.ts'

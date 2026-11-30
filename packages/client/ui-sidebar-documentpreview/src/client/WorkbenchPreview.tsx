@@ -9,7 +9,7 @@
  * the preview.
  */
 import type { ReactNode } from 'react'
-import type { OwnerOf, PropsRenderFactories } from '@deepseek-ai/dsh-client-ui-slots'
+import type { OwnerOf, PropsRenderFactories } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-files/client'
 import type {} from './document/contract.ts'
 
@@ -24,5 +24,5 @@ export type WorkbenchPreviewProps =
  * @returns the document view for the chip's file.
  */
 export function WorkbenchPreview({ address, viewKey, navigation, signal, paneId, renderFactorySlot }: WorkbenchPreviewProps): ReactNode {
-  return renderFactorySlot('sidebar.document.preview', { address, viewKey, navigation, signal, paneId })
+  return renderFactorySlot('sidebar.document.preview', { address, viewKey, navigation, signal, visible: true, paneId })
 }

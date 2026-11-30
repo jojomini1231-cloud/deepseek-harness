@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const css = readFileSync(new URL('../src/Menu.module.css', import.meta.url), 'utf8')
+const css = readFileSync(new URL('../src/client/Menu.module.css', import.meta.url), 'utf8')
 
 /**
  * Declarations of one exact selector, merged in source order, keyed by property.
@@ -74,7 +74,8 @@ function withoutCoarseBlocks(source: string): string {
 
 describe('Menu.module.css touch geometry', () => {
   it('keeps the desktop option row compact and only lifts it under a coarse pointer', () => {
-    expect(declarations(withoutCoarseBlocks(css), '.item')?.get('min-height')).toBe('34px')
+    expect(declarations(withoutCoarseBlocks(css), '.list')?.get('--dsh-menu-row-height')).toBe('34px')
+    expect(declarations(withoutCoarseBlocks(css), '.item')?.get('min-height')).toBe('var(--dsh-menu-row-height)')
     const coarse = lastCoarseBlock(css)
     for (const selector of ['.item', '.compactList .item', '.denseList .item']) {
       expect(declarations(coarse, selector)?.get('min-height')).toBe('44px')

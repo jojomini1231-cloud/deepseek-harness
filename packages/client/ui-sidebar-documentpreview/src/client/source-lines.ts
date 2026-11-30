@@ -33,5 +33,5 @@ export function lineElement(body: HTMLElement, line: number): HTMLElement | unde
     ? body.querySelectorAll('pre .line').item(line - 1)
     : null
   const row = plain ?? code
-  return row instanceof HTMLElement ? row : undefined
+  return row === null ? undefined : row as HTMLElement
 }

@@ -1,5 +1,5 @@
 /** Derived observable sources and shared failure readers for the row actions' injected hooks. */
-import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots'
+import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionDeleteError } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { SessionActivity } from '@deepseek-ai/dsh-workspace/types'
 

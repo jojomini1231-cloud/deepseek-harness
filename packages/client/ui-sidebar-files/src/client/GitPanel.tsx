@@ -16,8 +16,8 @@ import {
   Button, DiffHunks, FileTypeIcon, IconBranchOutlineRegular, IconCheckCircleFillRegular,
   IconChevronDownOutlineRegular, IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular,
   IconRefreshOutlineRegular, IconWarningOutlineRegular, Tooltip, classifyFileType,
-} from '@deepseek-ai/dsh-client-ui-primitives'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { WorkspaceGitEntry } from '@deepseek-ai/dsh-workspace-changes/types'
 import type {} from './locales.ts'
 import type { GitTabState } from './store.ts'

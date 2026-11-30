@@ -6,7 +6,7 @@ import { DEFAULT_NAVIGATOR_WIDTH } from '../src/client/store.ts'
 import type { DirLevel, FilesSearchResult } from '../src/client/store.ts'
 import { DEFAULT_RATIO, MAX_RATIO, MIN_RATIO } from '../src/client/store.ts'
 import type { WorkspaceGitEntry } from '@deepseek-ai/dsh-workspace-changes/types'
-import type { PaneId, TabId } from '@deepseek-ai/dsh-client-ui-dockkit'
+import type { PaneId, TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 
 const ROOT = '/work/app'
 const PANE = 'pane-1' as PaneId

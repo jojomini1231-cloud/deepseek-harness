@@ -1,7 +1,7 @@
 /** Document renderer slot: the view supplies shared file state, renderers own their presentation. */
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { PropsRuntime, SlotHookFactory } from '@deepseek-ai/dsh-client-ui-slots'
-import type { PaneId } from '@deepseek-ai/dsh-client-ui-dockkit'
+import type { PropsRuntime, SlotHookFactory } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { PaneId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import type { SidebarRightTabNavigation, UseSidebarRightTabInfo } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
 import type { RefCallback } from 'react'
@@ -66,6 +66,13 @@ export interface DocumentView {
   readonly navigation: SidebarRightTabNavigation
   /** Aborted when this view ends: loads cancel and released buckets are forgotten with it. */
   readonly signal: AbortSignal
+  /** Whether the enclosing host currently shows this view. */
+  readonly visible: boolean
+  /**
+   * Stack this view's own refresh handler over the host's; the returned disposer
+   * restores the previous handler. Omitted when the host has no refresh command.
+   */
+  readonly bindRefresh?: ((commands: { readonly refresh?: () => void }) => () => void) | undefined
 }
 
 /**
@@ -90,6 +97,8 @@ export interface DocumentPreviewInput {
   readonly navigation: SidebarRightTabNavigation
   /** View lifetime; loads cancel and released buckets are forgotten with it. */
   readonly signal: AbortSignal
+  /** Whether the hosting surface currently shows this view. */
+  readonly visible: boolean
   /** Bind the host's refresh command to this preview; omitted when the host has none. */
   readonly bindRefresh?: (commands: { readonly refresh?: () => void }) => () => void
   /** Effective refresh binding the toolbar's reload control advertises; omitted shows no keys. */
@@ -112,7 +121,7 @@ export interface DocumentPreviewInjected extends TextInjected {
   readonly hooks: { readonly documentPreviews: ObservableSnapshot<readonly DocumentPreviewDefinition[]> }
 }
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface SlotMap {
     /** Document body selected by a registered implementation id. */
     'sidebar.right.tab.document': {

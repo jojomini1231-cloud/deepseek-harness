@@ -22,39 +22,45 @@ function fixture() {
   return { userData, path: join(directory, 'settings.json') }
 }
 
-it('creates a discoverable default file on first launch without touching other preferences', async () => {
+it('creates a discoverable version 1 default file on first launch without touching other preferences', async () => {
   const { userData, path } = fixture()
   rmSync(join(userData, 'desktop'), { recursive: true })
   writeFileSync(join(userData, 'keybindings.json'), 'existing shortcuts\n')
   expect(await readDesktopSettings(userData)).toEqual({ updates: { allowTestAuthPopupWindow: false }, web: WEB_DEFAULTS })
-  expect(readFileSync(path, 'utf8')).toBe('{\n  "updates": {\n    "allowTestAuthPopupWindow": false\n  },\n  "web": {\n    "enabled": false,\n    "port": 3080,\n    "trustedHost": ""\n  }\n}\n')
+  expect(readFileSync(path, 'utf8')).toBe('{\n  "version": "1",\n  "updates": {\n    "allowTestAuthPopupWindow": false\n  },\n  "web": {\n    "enabled": false,\n    "port": 3080,\n    "trustedHost": ""\n  }\n}\n')
   expect(readFileSync(join(userData, 'keybindings.json'), 'utf8')).toBe('existing shortcuts\n')
 })
 
-it.each(['{}', '{"updates": {}}', '{"other": 1, "updates": {"other": true}}'])('defaults an older document without rewriting it: %s', async (raw) => {
+it('migrates unversioned documents to version 1 and resets legacy nightly preferences to stable', async () => {
   const { userData, path } = fixture()
-  writeFileSync(path, raw)
+  writeFileSync(path, '{"other": 1, "updates": {"other": true, "channel": "nightly"}}')
   expect((await readDesktopSettings(userData)).updates.allowTestAuthPopupWindow).toBe(false)
-  expect(readFileSync(path, 'utf8')).toBe(raw)
+  expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual({
+    version: '1',
+    other: 1,
+    updates: { other: true, channel: 'stable' },
+  })
 })
 
-it('loads explicit opt-in and opt-out on the next read without changing an earlier process snapshot', async () => {
+it('loads explicit opt-in and opt-out on version 1 documents without rewriting them or changing an earlier snapshot', async () => {
   const { userData, path } = fixture()
   for (const allow of [true, false]) {
-    const raw = JSON.stringify({ updates: { allowTestAuthPopupWindow: allow }, custom: 'preserve' })
+    const raw = JSON.stringify({ version: '1', updates: { allowTestAuthPopupWindow: allow }, custom: 'preserve' })
     writeFileSync(path, raw)
     expect((await readDesktopSettings(userData)).updates.allowTestAuthPopupWindow).toBe(allow)
     expect(readFileSync(path, 'utf8')).toBe(raw)
   }
   const previous = await readDesktopSettings(userData)
-  writeFileSync(path, '{"updates":{"allowTestAuthPopupWindow":true}}')
+  writeFileSync(path, '{"version":"1","updates":{"allowTestAuthPopupWindow":true}}')
   expect(previous.updates.allowTestAuthPopupWindow).toBe(false)
   expect((await readDesktopSettings(userData)).updates.allowTestAuthPopupWindow).toBe(true)
 })
 
-it.each(['', '{', 'null', '[]', '{"updates":null}', '{"updates":[]}',
+it.each([
+  '', '{', 'null', '[]', '{"updates":null}', '{"updates":[]}', '{"version":"2"}', '{"version":1}',
   '{"updates":{"allowTestAuthPopupWindow":"false"}}', '{"updates":{"allowTestAuthPopupWindow":1}}',
-  '{"updates":{"allowTestAuthPopupWindow":null}}'])('reports invalid settings with their path and preserves the original: %s', async (raw) => {
+  '{"updates":{"allowTestAuthPopupWindow":null}}',
+])('reports invalid settings with their path and preserves the original: %s', async (raw) => {
   const { userData, path } = fixture()
   writeFileSync(path, raw)
   expect((await readDesktopSettings(userData)).updates.allowTestAuthPopupWindow).toBe(false)
@@ -86,16 +92,22 @@ it('continues with defaults even when warning output fails', async () => {
   expect(readFileSync(path, 'utf8')).toBe('{')
 })
 
-it('reads an explicit web section and defaults an absent one without rewriting the document', async () => {
+it('reads an explicit web section and defaults an absent one', async () => {
   const { userData, path } = fixture()
   const raw = JSON.stringify({ updates: { allowTestAuthPopupWindow: false }, web: { enabled: true, port: 4000, trustedHost: 'app.example' }, custom: 'preserve' })
   writeFileSync(path, raw)
   expect((await readDesktopSettings(userData)).web).toEqual({ enabled: true, port: 4000, trustedHost: 'app.example' })
-  expect(readFileSync(path, 'utf8')).toBe(raw)
+  // Startup initialization migrates the unversioned document once, preserving the section and unknown members.
+  expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual({ ...JSON.parse(raw), version: '1' })
+  // A current document is never rewritten.
+  const current = '{"version":"1","web":{"enabled":true,"port":4000,"trustedHost":"app.example"}}'
+  writeFileSync(path, current)
+  expect((await readDesktopSettings(userData)).web).toEqual({ enabled: true, port: 4000, trustedHost: 'app.example' })
+  expect(readFileSync(path, 'utf8')).toBe(current)
   // The domain is the one field with no default spelling: its absence resolves to none.
-  for (const older of ['{}', '{"updates":{}}', '{"web":{}}', '{"web":{"enabled":true,"port":4000}}']) {
+  for (const older of ['{"version":"1"}', '{"version":"1","updates":{}}', '{"version":"1","web":{}}', '{"version":"1","web":{"enabled":true,"port":4000}}']) {
     writeFileSync(path, older)
-    const expected = older === '{"web":{"enabled":true,"port":4000}}'
+    const expected = older === '{"version":"1","web":{"enabled":true,"port":4000}}'
       ? { enabled: true, port: 4000, trustedHost: '' }
       : WEB_DEFAULTS
     expect((await readDesktopSettings(userData)).web).toEqual(expected)
@@ -119,7 +131,10 @@ it.each([
   writeFileSync(path, raw)
   expect((await readDesktopSettings(userData)).web).toEqual(WEB_DEFAULTS)
   expect(console.warn).toHaveBeenCalledWith(expect.stringContaining(path), expect.any(Error))
-  expect(readFileSync(path, 'utf8')).toBe(raw)
+  // Documents the schema cannot read stay untouched; readable ones migrate while keeping the bad value.
+  const stored = readFileSync(path, 'utf8')
+  if (JSON.parse(stored).version === undefined) expect(stored).toBe(raw)
+  else expect(JSON.parse(stored)).toEqual({ ...JSON.parse(raw), version: '1' })
 })
 
 it('defaults the whole web section for one invalid member while keeping a valid popup preference', async () => {
@@ -147,7 +162,7 @@ it('writes the web section without disturbing the rest of the document', async (
   writeFileSync(path, JSON.stringify({ updates: { allowTestAuthPopupWindow: true }, custom: 'preserve' }, null, 2))
   await writeWebAccessSettings(userData, { enabled: true, port: 4100, trustedHost: 'app.example' })
   expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual({
-    updates: { allowTestAuthPopupWindow: true }, custom: 'preserve',
+    version: '1', updates: { allowTestAuthPopupWindow: true }, custom: 'preserve',
     web: { enabled: true, port: 4100, trustedHost: 'app.example' },
   })
   expect(await readDesktopSettings(userData)).toEqual({
@@ -159,7 +174,7 @@ it('creates the web section on a home with no settings document yet', async () =
   const { userData, path } = fixture()
   rmSync(join(userData, 'desktop'), { recursive: true })
   await writeWebAccessSettings(userData, { enabled: true, port: 4100, trustedHost: '' })
-  expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual({ web: { enabled: true, port: 4100, trustedHost: '' } })
+  expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual({ version: '1', updates: {}, web: { enabled: true, port: 4100, trustedHost: '' } })
 })
 
 it.each([['[1, 2]', 'structure'], ['{"web":null}', 'structure'], ['{', 'json']])('refuses to overwrite a document it cannot reconstruct: %s', async (raw, reason) => {

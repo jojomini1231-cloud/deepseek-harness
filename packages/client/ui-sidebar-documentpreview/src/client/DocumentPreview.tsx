@@ -20,11 +20,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import clsx from 'clsx'
-import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots'
+import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import {
   FileTypeIcon, IconNowrapFillRegular, IconPauseOutlineRegular, IconPlayOutlineRegular,
   IconRefreshOutlineRegular, IconSearchOutlineRegular, IconWrapFillRegular, Menu, Tooltip, classifyFileType,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { pathPartsOf } from '@deepseek-ai/dsh-util-workspace-path'
 import { emptyFailureRecourse, failureLine } from './failure-line.ts'
 import { FindBar } from './FindBar.tsx'
@@ -49,7 +49,7 @@ export type DocumentPreviewFactoryProps = FactoryComponentPropsOf<'sidebar.docum
  * @returns the content read so far with its controls, or a progress line.
  */
 export function DocumentPreview({
-  address, viewKey, navigation, signal, bindRefresh, refreshShortcut, paneId, useTabInfo,
+  address, viewKey, navigation, signal, visible, bindRefresh, refreshShortcut, paneId, useTabInfo,
   useResource, useStore, actions, loadPage, reloadPages,
   loadAll, reloadAll, prepareRenderer, useDocumentPreviews, renderSlot, renderFactorySlot, t,
   addResource, setResources, useContextMenu, sessionId,
@@ -60,7 +60,8 @@ export function DocumentPreview({
   const file = useMemo(() => hostFileOf(address), [address])
   const state = useStore(s => s.byView[viewKey])
   // The renderer slots read the view, not the host: one stable object per view.
-  const view = useMemo((): DocumentView => ({ viewKey, navigation, signal }), [viewKey, navigation, signal])
+  const view = useMemo((): DocumentView => ({ viewKey, navigation, signal, visible, bindRefresh }),
+    [viewKey, navigation, signal, visible, bindRefresh])
   const useDocumentView = useCallback(() => view, [view])
   const definitions = useDocumentPreviews(value => value)
   const unviewable = useMemo(() => unviewableBinaryPath(file.path), [file.path])

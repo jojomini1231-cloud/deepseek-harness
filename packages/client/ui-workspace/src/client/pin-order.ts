@@ -1,5 +1,5 @@
 /**
- * The complete account memberships a Pin order write reconciles against,
+ * The complete account memberships a Pin or fork order write reconciles against,
  * derived from the same Host snapshots the browser orders by, so the
  * UiWorkspace service can complete the write without the browser in the loop.
  */
@@ -11,7 +11,7 @@ import {
   owningGroupKey, sessionMemberIds, TEMPORARY_KEY, UNGROUPED_KEY, type SessionRowState,
 } from './tree.ts'
 
-/** What `pinSessionOrder` reconciles a pinned Session's accounts against. */
+/** What `pinSessionOrder` and `placeForkOrder` reconcile a Session's accounts against. */
 export interface PinOrderSource {
   members: Readonly<Record<string, readonly SessionId[]>>
   summaries: SessionListState['byId']
@@ -26,7 +26,7 @@ export interface PinOrderSource {
  * @param workspaces - current Host Workspaces.
  * @param list - current Session list snapshot.
  * @param rowState - registry-global pin, archive, and temporary sets.
- * @returns the order source for one pin write.
+ * @returns the order source for one Pin or fork order write.
  */
 export function pinOrderSource(
   workspaces: readonly WorkspaceView[],
@@ -51,12 +51,12 @@ export function pinOrderSource(
 }
 
 /**
- * The accounts a pinned Session leads: its group (workspace, temporary, or
+ * The accounts that list a Session: its group (workspace, temporary, or
  * Ungrouped) and the flat list.
  * @param workspaces - current Host Workspaces.
- * @param sessionId - the Session being pinned.
+ * @param sessionId - the Session being pinned, or a fork source.
  * @param temporarySessionIds - registry-global temporary set.
- * @returns the account keys `pinSessionOrder` fronts.
+ * @returns the account keys a Pin fronts or a fork is placed in.
  */
 export function pinOrderAccounts(
   workspaces: readonly WorkspaceView[],

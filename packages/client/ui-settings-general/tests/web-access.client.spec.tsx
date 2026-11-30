@@ -2,8 +2,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useSyncExternalStore } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { GlobalStandardProps, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
-import { allowAllAccess, contextMenuHook } from '@deepseek-ai/dsh-client-test-runtime'
+import type { GlobalStandardProps, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { allowAllAccess, contextMenuHook, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
 import type { DesktopWebAccessBridge, DesktopWebAccessChoice, DesktopWebAccessStatus } from '../src/types.ts'
 import { DesktopWebAccessSource } from '../src/client/web-access-source.ts'
 import { WebAccessRow } from '../src/client/WebAccessRow.tsx'
@@ -26,6 +26,7 @@ const kit = {
   useResource,
   useWorkspaces: unusedHook,
   useContextMenu: contextMenuHook(),
+  ...responsiveHooks(), ...themeHooks(),
   ...allowAllAccess,
 }
 

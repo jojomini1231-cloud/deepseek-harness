@@ -1,5 +1,5 @@
 /** Notification copy for the Session events this package reports, in every built-in language. */
-import type {} from '@deepseek-ai/dsh-client-ui-slots'
+import type {} from '@deepseek-ai/dsh-client-ui-slots/client'
 
 /** English notification copy. */
 export const en = {
@@ -61,7 +61,7 @@ export const pt = {
 /** Notification copy keys. */
 export type SessionNotificationsKey = keyof typeof en
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Session notification copy. */
     'session.notifications': SessionNotificationsKey

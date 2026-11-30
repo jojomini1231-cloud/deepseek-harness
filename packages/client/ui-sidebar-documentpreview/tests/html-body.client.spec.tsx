@@ -109,7 +109,7 @@ describe('HtmlBody', () => {
       useDocumentPreviews={select => select([definition])}
       renderSlot={documentSlots((_key, owner) => <HtmlBody {...htmlProps} {...owner as unknown as DocumentBodyOwner}
         useDocumentView={() => ({
-          viewKey: TAB_ID, navigation: previewProps.navigation, signal: previewProps.signal,
+          viewKey: TAB_ID, navigation: previewProps.navigation, signal: previewProps.signal, visible: true,
         })} useInteractivePreview={select => select(interactive)} readRelated={readRelated} />)} />
     const view = render(preview())
     await waitFor(() => {

@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import { MenuItemButton } from '@deepseek-ai/dsh-client-ui-primitives'
+import { MenuItemButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { FileTabs } from '../src/client/FileTabs.tsx'
 import type { FileTabsProps } from '../src/client/FileTabs.tsx'
 import { SplitView } from '../src/client/SplitView.tsx'

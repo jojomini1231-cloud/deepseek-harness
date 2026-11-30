@@ -8,8 +8,8 @@
  */
 import type { ReactNode } from 'react'
 import clsx from 'clsx'
-import { IconBranchFillRegular, IconClockOutlineRegular, IconFolderOpenOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
+import { IconBranchFillRegular, IconClockOutlineRegular, IconFolderOpenOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from './locales.ts'
 import type { WorkbenchContainer } from './store.ts'
 import css from './FilesBody.module.css'

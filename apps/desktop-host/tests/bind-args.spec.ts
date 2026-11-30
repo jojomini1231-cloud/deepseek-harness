@@ -18,6 +18,15 @@ it('carries the publishing pair through with the bind pair', () => {
     '--trusted-host', 'tunnel.example', '--public-url', 'https://tunnel.example/'])
 })
 
+it('skips the preinstalled frame receiver before the bind pair', () => {
+  expect(hostBindArgs(['node', 'entry', '/runtime', '/project', '/primary', 'pnpm.mjs', '/bin',
+    '--frame-receiver-path', '/receiver', '--host', '127.0.0.1', '--port', '4123',
+  ])).toEqual(['--host', '127.0.0.1', '--port', '4123'])
+  expect(hostBindArgs(['node', 'entry', '/runtime', '/project', '/primary',
+    '--frame-receiver-path', '/receiver',
+  ])).toEqual([])
+})
+
 it('never mistakes a package-manager path for a bind argument', () => {
   for (const argv of [
     ['node', 'entry', '/runtime', '/project', '/primary', 'pnpm.mjs', '/bin'],
